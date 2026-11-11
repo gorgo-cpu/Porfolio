@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { scrollToTarget } from './runtime.js'
 
 /**
- * Minimal hash router wired into Lenis via `scrollToTarget`.
+ * In-session route manager.
  *
- *   #/work            → smooth-scroll to the "work" section
- *   #/work/navyk      → smooth-scroll to "work" and open the Navyk case file
+ * On initial page load or refresh:
+ * - Clears any leftover `#/...` hash from the URL via `history.replaceState`
+ * - Disables browser scroll restoration (`history.scrollRestoration = 'manual'`)
+ * - Resets scroll position to the very top `(0, 0)`
  */
 
 const parse = (hash) =>
@@ -16,12 +18,23 @@ const parse = (hash) =>
 
 export function useHashRoute()
 {
-    const [ route, setRoute ] = useState(() =>
-        typeof window === 'undefined' ? { section: null, detail: null } : parse(window.location.hash)
-    )
+    const [ route, setRoute ] = useState({ section: null, detail: null })
 
     useEffect(() =>
     {
+        if('scrollRestoration' in history)
+        {
+            history.scrollRestoration = 'manual'
+        }
+
+        if(window.location.hash)
+        {
+            history.replaceState(null, '', window.location.pathname + window.location.search)
+        }
+
+        window.scrollTo(0, 0)
+        scrollToTarget(0, { immediate: true })
+
         const onHash = () => setRoute(parse(window.location.hash))
         window.addEventListener('hashchange', onHash)
         return () => window.removeEventListener('hashchange', onHash)
@@ -29,11 +42,6 @@ export function useHashRoute()
 
     const navigate = useCallback((section, detail = null, { scroll = true } = {}) =>
     {
-        const hash = section ? `#/${section}${detail ? `/${detail}` : ''}` : ''
-        if(window.location.hash !== hash)
-        {
-            history.pushState(null, '', hash || window.location.pathname)
-        }
         setRoute({ section, detail })
 
         if(scroll && section)

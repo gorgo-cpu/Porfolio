@@ -1,17 +1,14 @@
-import { memo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 
 /**
- * <FlowingMenu /> — React Bits "Flowing Menu" pattern, tuned for 120fps.
+ * <FlowingMenu /> — React Bits "Flowing Menu" component.
  *
- * Performance optimizations:
- * - Each row's marquee CSS animation is `paused` while hidden and only runs
- *   while that specific row is hovered/focused (eliminates 5 concurrent off-screen
- *   infinite marquee animations fighting the GPU during menu open/hover).
- * - Kill/overwrite any in-flight GSAP tweens on rapid pointer entry/exit.
- * - `force3D: true` and `will-change-transform` keep marquee reveals on the compositor thread.
+ * Each row reveals a scrolling marquee that flows in from whichever edge
+ * (top / bottom) the pointer entered from, and leaves through the edge it
+ * exits.
  */
-function FlowingMenu({ items = [], activeId = null, onSelect })
+export default function FlowingMenu({ items = [], activeId = null, onSelect })
 {
     return (
         <nav aria-label="Primary" className="h-full w-full">
@@ -29,15 +26,13 @@ function FlowingMenu({ items = [], activeId = null, onSelect })
     )
 }
 
-export default memo(FlowingMenu)
+const EASE = { duration: 0.55, ease: 'expo.out' }
 
-const EASE = { duration: 0.42, ease: 'expo.out', overwrite: 'auto', force3D: true }
+const distSq = (x, y, x2, y2) => (x - x2) ** 2 + (y - y2) ** 2
 
 function closestEdge(x, y, width, height)
 {
-    const topDist = (x - width * 0.5) ** 2 + y ** 2
-    const botDist = (x - width * 0.5) ** 2 + (y - height) ** 2
-    return topDist < botDist ? 'top' : 'bottom'
+    return distSq(x, y, width / 2, 0) < distSq(x, y, width / 2, height) ? 'top' : 'bottom'
 }
 
 function FlowingMenuItem({ item, active, onSelect })
@@ -45,7 +40,15 @@ function FlowingMenuItem({ item, active, onSelect })
     const rowRef = useRef(null)
     const marqueeRef = useRef(null)
     const innerRef = useRef(null)
-    const trackRef = useRef(null)
+
+    useEffect(() =>
+    {
+        if(marqueeRef.current && innerRef.current)
+        {
+            gsap.set(marqueeRef.current, { y: '101%' })
+            gsap.set(innerRef.current, { y: '-101%' })
+        }
+    }, [])
 
     const reveal = (edge) =>
     {
@@ -54,11 +57,10 @@ function FlowingMenuItem({ item, active, onSelect })
         if(!m || !inner) return
 
         gsap.killTweensOf([ m, inner ])
-        if(trackRef.current) trackRef.current.style.animationPlayState = 'running'
-
-        gsap.set(m, { yPercent: edge === 'top' ? -101 : 101, force3D: true })
-        gsap.set(inner, { yPercent: edge === 'top' ? 101 : -101, force3D: true })
-        gsap.to([ m, inner ], { yPercent: 0, ...EASE })
+        gsap.timeline({ defaults: EASE })
+            .set(m, { y: edge === 'top' ? '-101%' : '101%' }, 0)
+            .set(inner, { y: edge === 'top' ? '101%' : '-101%' }, 0)
+            .to([ m, inner ], { y: '0%' }, 0)
     }
 
     const conceal = (edge) =>
@@ -68,15 +70,9 @@ function FlowingMenuItem({ item, active, onSelect })
         if(!m || !inner) return
 
         gsap.killTweensOf([ m, inner ])
-        gsap.to(m, {
-            yPercent: edge === 'top' ? -101 : 101,
-            ...EASE,
-            onComplete: () =>
-            {
-                if(trackRef.current) trackRef.current.style.animationPlayState = 'paused'
-            },
-        })
-        gsap.to(inner, { yPercent: edge === 'top' ? 101 : -101, ...EASE })
+        gsap.timeline({ defaults: EASE })
+            .to(m, { y: edge === 'top' ? '-101%' : '101%' }, 0)
+            .to(inner, { y: edge === 'top' ? '101%' : '-101%' }, 0)
     }
 
     const edgeFromEvent = (event) =>
@@ -87,7 +83,7 @@ function FlowingMenuItem({ item, active, onSelect })
 
     const chunk = (key) => (
         <div key={ key } className="flex shrink-0 items-center">
-            { [ 0, 1 ].map((n) => (
+            { [ 0, 1, 2 ].map((n) => (
                 <span key={ n } className="flex items-center">
                     <span className="px-[2vw] font-sans text-[clamp(1.75rem,5.5vh,4rem)] font-medium leading-none tracking-[-0.03em] text-ink-950">
                         { item.label }
@@ -102,6 +98,8 @@ function FlowingMenuItem({ item, active, onSelect })
     return (
         <li
             ref={ rowRef }
+            onMouseEnter={ (event) => reveal(edgeFromEvent(event)) }
+            onMouseLeave={ (event) => conceal(edgeFromEvent(event)) }
             className="relative flex-1 overflow-hidden border-t border-line last:border-b"
         >
             <a
@@ -111,15 +109,13 @@ function FlowingMenuItem({ item, active, onSelect })
                     event.preventDefault()
                     onSelect?.(item.id)
                 } }
-                onMouseEnter={ (event) => reveal(edgeFromEvent(event)) }
-                onMouseLeave={ (event) => conceal(edgeFromEvent(event)) }
                 onFocus={ () => reveal('top') }
                 onBlur={ () => conceal('top') }
                 aria-current={ active ? 'location' : undefined }
-                className="group flex h-full items-center justify-between gap-6 px-[6vw] text-bone-100 outline-none"
+                className="group relative z-10 flex h-full w-full items-center justify-between gap-6 px-[6vw] text-bone-100 outline-none"
             >
                 <span className="label-mono w-10 text-mute-400">{ item.index }</span>
-                <span className="flex-1 font-sans text-[clamp(2rem,6.5vh,4.75rem)] font-medium leading-none tracking-[-0.04em] transition-transform duration-200 ease-out-expo group-hover:translate-x-2">
+                <span className="flex-1 font-sans text-[clamp(2rem,6.5vh,4.75rem)] font-medium leading-none tracking-[-0.04em]">
                     { item.label }
                 </span>
                 <span className="label-mono hidden text-mute-400 md:block">
@@ -127,23 +123,17 @@ function FlowingMenuItem({ item, active, onSelect })
                 </span>
             </a>
 
-            {/* Flowing layer — signal green #69db1d accent bar + bone marquee, GPU-accelerated via yPercent */}
+            {/* Flowing marquee layer (z-20 above the row text, pointer-events-none so clicks always hit <a>) */}
             <div
                 ref={ marqueeRef }
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden bg-signal will-change-transform"
-                style={ { transform: 'translate3d(0, 101%, 0)' } }
+                className="pointer-events-none absolute inset-0 z-20 overflow-hidden bg-signal will-change-transform"
             >
                 <div
                     ref={ innerRef }
                     className="flex h-full w-full items-center will-change-transform"
-                    style={ { transform: 'translate3d(0, -101%, 0)' } }
                 >
-                    <div
-                        ref={ trackRef }
-                        className="flex h-full w-max animate-marquee items-center will-change-transform [--marquee-duration:16s]"
-                        style={ { animationPlayState: 'paused' } }
-                    >
+                    <div className="flex h-full w-max animate-marquee items-center [--marquee-duration:18s]">
                         { chunk('a') }
                         { chunk('b') }
                     </div>

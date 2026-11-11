@@ -7,7 +7,7 @@ import Services from './sections/Services.jsx'
 import Founder from './sections/Founder.jsx'
 import Process from './sections/Process.jsx'
 import Contact from './sections/Contact.jsx'
-import { bindRuntime, scrollToTarget } from './lib/runtime.js'
+import { bindRuntime } from './lib/runtime.js'
 import { useHashRoute } from './lib/useHashRoute.js'
 import { caseStudies, navigation } from './data/content.js'
 
@@ -30,19 +30,6 @@ export default function App()
     const webgl = useWebGLSupport()
 
     useEffect(() => bindRuntime(), [])
-
-    // Deep link on first load: #/work/navyk → scroll + open
-    useEffect(() =>
-    {
-        if(!route.section) return
-        const id = setTimeout(() =>
-        {
-            const el = document.getElementById(route.section)
-            if(el) scrollToTarget(el, { immediate: true })
-        }, 60)
-        return () => clearTimeout(id)
-    // Only on mount — later navigation scrolls explicitly
-    }, [])
 
     const study = route.section === 'work' && route.detail
         ? caseStudies.find((s) => s.id === route.detail) ?? null
