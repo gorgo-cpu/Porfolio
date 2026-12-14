@@ -12,7 +12,7 @@ export const studio = {
     registeredOffice: 'Bucharest & Voluntari, Ilfov, Romania',
     caen: '7022',
     base: 'Bucharest, RO',
-    email: 'office@polyflow.ro',
+    email: 'clients.polyflow@gmail.com',
     tagline: 'Systems engineer, creative technologist, and WebGL architect.',
     intro:
         'I am Constantin George Tănase, a 20 year old engineer based in Bucharest studying Economic Informatics at ASE. I work across C++ and Rust systems programming, real time WebGL and GLSL graphics, local LLM inference, and commercial B2B execution through my studio, PolyFlow SRL.',
@@ -45,8 +45,8 @@ export const caseStudies = [
             'Wrote custom GLSL vertex and fragment shaders for PBR metallic roughness workflows, screen space derivative wireframes, and section clipping planes.',
             'Designed deterministic React Three Fiber state synchronization with DOM layout layers, maintaining 60 to 120 FPS frame pacing.',
         ],
-        stack: [ 'Three.js', 'React Three Fiber', 'WebGL 2', 'GLSL', 'glTF 2.0 / Draco' ],
-        groups: [ 'INGEST_CAD', 'DECIMATE', 'SHADER_PASS', 'SPATIAL_UI' ],
+        stack: ['Three.js', 'React Three Fiber', 'WebGL 2', 'GLSL', 'glTF 2.0 / Draco'],
+        groups: ['INGEST_CAD', 'DECIMATE', 'SHADER_PASS', 'SPATIAL_UI'],
     },
     {
         id: 'navyk',
@@ -64,8 +64,8 @@ export const caseStudies = [
             'Organized the scene hierarchy into addressable node groups, including GRP_HULL, GRP_DECK, GRP_KEEL, and GRP_RIG, with local pivot matrices.',
             'Implemented damped scroll interpolation and camera frustum framing in Three.js and WebGL without external plugins.',
         ],
-        stack: [ 'Three.js', 'WebGL 2', 'Rhino 8', 'STEP', 'GLSL' ],
-        groups: [ 'GRP_HULL', 'GRP_DECK', 'GRP_KEEL', 'GRP_RIG' ],
+        stack: ['Three.js', 'WebGL 2', 'Rhino 8', 'STEP', 'GLSL'],
+        groups: ['GRP_HULL', 'GRP_DECK', 'GRP_KEEL', 'GRP_RIG'],
     },
     {
         id: 'bcr',
@@ -82,8 +82,8 @@ export const caseStudies = [
             'Trained and validated Ordinary Least Squares (OLS) and L2 regularized Ridge regression models with k fold cross validation and residual diagnostics.',
             'Delivered standardized coefficient tables, significance diagnostics, and confidence intervals for internal audit and compensation committee review.',
         ],
-        stack: [ 'Python', 'OLS / Ridge Regression', 'Statistical Modeling' ],
-        groups: [ 'PREPROCESS', 'VIF_FILTER', 'OLS_RIDGE', 'AUDIT_EXPORT' ],
+        stack: ['Python', 'OLS / Ridge Regression', 'Statistical Modeling'],
+        groups: ['PREPROCESS', 'VIF_FILTER', 'OLS_RIDGE', 'AUDIT_EXPORT'],
     },
 ]
 
@@ -95,7 +95,7 @@ export const services = [
         title: 'WebGL & R3F architecture',
         body:
             'I build browser native 3D configurators, interactive product viewers, and spatial interfaces with live geometry switching, PBR material graphs, and deterministic state serialization.',
-        deliverables: [ 'React Three Fiber scene graphs', 'KTX2 & Draco asset streaming', '60 to 120 FPS frame budgeting' ],
+        deliverables: ['React Three Fiber scene graphs', 'KTX2 & Draco asset streaming', '60 to 120 FPS frame budgeting'],
     },
     {
         id: 'shaders',
@@ -103,7 +103,7 @@ export const services = [
         title: 'Custom GLSL shaders',
         body:
             'I write custom vertex and fragment shaders in GLSL for screen space derivative wireframes, Fresnel dielectric and metallic surfaces, stencil section planes, and procedural spatial backgrounds.',
-        deliverables: [ 'Screen space fwidth() wireframes', 'Analytic lighting & Fresnel passes', 'Single draw call batching' ],
+        deliverables: ['Screen space fwidth() wireframes', 'Analytic lighting & Fresnel passes', 'Single draw call batching'],
     },
     {
         id: 'pipelines',
@@ -111,7 +111,7 @@ export const services = [
         title: 'CAD to glTF pipelines',
         body:
             'I convert heavy STEP, IGES, and Rhino 8 .3dm engineering assemblies into quantized, instanced glTF 2.0 buffers using quadric error metrics decimation and structural node grouping.',
-        deliverables: [ 'NURBS tessellation & decimation', 'Hierarchy naming & pivot rigs', 'Draco, Meshopt, & KTX2 compression' ],
+        deliverables: ['NURBS tessellation & decimation', 'Hierarchy naming & pivot rigs', 'Draco, Meshopt, & KTX2 compression'],
     },
     {
         id: 'systems',
@@ -119,7 +119,7 @@ export const services = [
         title: 'C++, Rust, & local LLMs',
         body:
             'My foundation is in low level C++ and Rust programming, memory layout, and local LLM orchestration, building deterministic inference pipelines and performance critical tooling.',
-        deliverables: [ 'C++ & Rust systems tooling', 'Local LLM inference & quantization', 'Data preprocessing & ML models' ],
+        deliverables: ['C++ & Rust systems tooling', 'Local LLM inference & quantization', 'Data preprocessing & ML models'],
     },
     {
         id: 'revenue',
@@ -127,7 +127,7 @@ export const services = [
         title: 'Technical GTM & outbound',
         body:
             'Alongside engineering, I have built and led targeted B2B outbound systems across DACH and the UK, bridging deep technical product architecture with commercial execution.',
-        deliverables: [ 'Technical B2B outbound systems', 'DACH & UK account targeting', 'Executive technical scoping' ],
+        deliverables: ['Technical B2B outbound systems', 'DACH & UK account targeting', 'Executive technical scoping'],
     },
 ]
 
